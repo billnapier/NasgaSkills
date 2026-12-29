@@ -3,7 +3,7 @@ name: athlete-period-bests
 description: Find an athlete's best marks within a chosen time period.
 version: 0.1.0
 author: Bill Napier, Hermes Agent
-license: MIT
+license: Apache-2.0
 platforms: [linux, macos, windows]
 metadata:
   hermes:

@@ -1,6 +1,6 @@
 # NASGA Skills
 
-A small collection of read-only Hermes Agent skills for NASGA Scores Highland Games data. The skills use the documented public GET API at `https://nasgascores.com`; they do not create or edit games or scores.
+A small collection of read-only Hermes Agent skills for NASGA Scores Highland Games data. The skills use the documented public GET API at `https://nasgascores.com`; they do not create or edit games or scores. Licensed under the [Apache License, Version 2.0](LICENSE).
 
 ## Skills
 

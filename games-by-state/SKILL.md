@@ -3,7 +3,7 @@ name: games-by-state
 description: Find upcoming NASGA games in a U.S. state.
 version: 0.1.0
 author: Bill Napier, Hermes Agent
-license: MIT
+license: Apache-2.0
 platforms: [linux, macos, windows]
 metadata:
   hermes:
