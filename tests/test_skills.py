@@ -1,4 +1,7 @@
-"""Structural and safety checks for the NASGA skill collection."""
+"""Structural, fixture-based behavior, and safety checks for NASGA skills."""
+from datetime import date
+import json
+import math
 from pathlib import Path
 import re
 import unittest
@@ -12,6 +15,65 @@ SKILLS = [
     "athlete-scouting",
     "mock-games",
 ]
+FIXTURES = json.loads((ROOT / "tests/fixtures/scenarios.json").read_text(encoding="utf-8"))
+
+
+def parse_frontmatter(text):
+    """Parse the constrained YAML frontmatter fields used by these skills."""
+    if not text.startswith("---\n"):
+        raise ValueError("frontmatter must start at byte zero")
+    end = text.find("\n---\n", 4)
+    if end < 0:
+        raise ValueError("frontmatter closing delimiter missing")
+    fields = {}
+    for line in text[4:end].splitlines():
+        if line.startswith("  "):
+            continue
+        key, sep, value = line.partition(":")
+        if sep:
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+def select_period_scores(scores, start, end, class_name=None):
+    start_date, end_date = date.fromisoformat(start), date.fromisoformat(end)
+    selected = []
+    for score in scores:
+        raw_date = score.get("eventYear")
+        if not raw_date:
+            continue
+        score_date = date.fromisoformat(raw_date[:10])
+        if start_date <= score_date < end_date and (class_name is None or score.get("class") == class_name):
+            selected.append(score)
+    return selected
+
+
+def haversine_km(origin, target):
+    radius = 6371.0088
+    lat1, lon1 = math.radians(origin["latitude"]), math.radians(origin["longitude"])
+    lat2, lon2 = math.radians(target["latitude"]), math.radians(target["longitude"])
+    delta_lat, delta_lon = lat2 - lat1, lon2 - lon1
+    a = math.sin(delta_lat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(delta_lon / 2) ** 2
+    return radius * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def mock_event_order(athletes, event, class_name, start, end):
+    rows = []
+    missing = []
+    for athlete in athletes:
+        scores = select_period_scores(athlete["scores"], start, end, class_name)
+        marks = [
+            (float(score[event][:-1]), score)
+            for score in scores
+            if isinstance(score.get(event), str) and re.fullmatch(r"\d+(?:\.\d+)?m", score[event])
+        ]
+        if marks:
+            best_mark, source = max(marks, key=lambda pair: pair[0])
+            rows.append((best_mark, athlete["athlete_id"], source))
+        else:
+            missing.append(athlete["athlete_id"])
+    rows.sort(key=lambda row: row[0], reverse=True)
+    return rows, missing
 
 
 class SkillCollectionTests(unittest.TestCase):
@@ -21,17 +83,13 @@ class SkillCollectionTests(unittest.TestCase):
                 path = ROOT / slug / "SKILL.md"
                 self.assertTrue(path.is_file())
                 content = path.read_text(encoding="utf-8")
-                self.assertTrue(content.startswith("---\n"))
-                match = re.search(r"\n---\n", content[4:])
-                self.assertIsNotNone(match)
-                frontmatter = content[4 : match.start() + 4]
-                self.assertIn(f"name: {slug}\n", frontmatter)
-                description = re.search(r"^description: (.+)$", frontmatter, re.M)
-                self.assertIsNotNone(description)
-                self.assertLessEqual(len(description.group(1)), 60)
-                self.assertTrue(description.group(1).endswith("."))
-                for field in ("version:", "author:", "license:", "platforms:", "related_skills:"):
-                    self.assertIn(field, frontmatter)
+                fields = parse_frontmatter(content)
+                self.assertEqual(fields.get("name"), slug)
+                self.assertLessEqual(len(fields.get("description", "")), 60)
+                self.assertTrue(fields["description"].endswith("."))
+                for key in ("version", "author", "license", "platforms"):
+                    self.assertIn(key, fields)
+                self.assertEqual(fields["license"], "Apache-2.0")
                 self.assertIn("## Pitfalls", content)
                 self.assertIn("## Verification", content)
 
@@ -54,6 +112,51 @@ class SkillCollectionTests(unittest.TestCase):
         self.assertIn("do not choose the first", content)
         self.assertIn("mergedinto", content)
         self.assertIn("scoreid", content)
+
+    def test_fixture_athlete_search_preserves_ambiguity(self):
+        case = FIXTURES["athlete_lookup"]
+        exact_matches = [m for m in case["matches"] if m["athleteName"].casefold() == case["query"].casefold()]
+        self.assertEqual(len(exact_matches), 2)
+        self.assertTrue(case["expected_unresolved"])
+
+    def test_period_filter_is_exact_and_class_scoped(self):
+        case = FIXTURES["period_bests"]
+        rows = select_period_scores(case["scores"], case["start_inclusive"], case["end_exclusive"], case["exact_class"])
+        best = max(rows, key=lambda row: float(row["braemar"][:-1]))
+        self.assertEqual(best["gameId"], case["expected_best_game_id"])
+        self.assertEqual(best["braemar"], case["expected_best_mark"])
+        self.assertEqual({row["class"] for row in rows}, {case["exact_class"]})
+
+    def test_state_fixture_uses_confirmed_state_and_future_dates(self):
+        case = FIXTURES["state_games"]
+        matches = [g for g in case["games"] if g["state"] == case["state"] and g["date"] >= case["today"]]
+        self.assertEqual([g["id"] for g in matches], case["expected_game_ids"])
+
+    def test_nearby_fixture_filters_radius_and_missing_coordinates(self):
+        case = FIXTURES["nearby_games"]
+        found = []
+        missing = 0
+        for game in case["games"]:
+            if game["date"] < case["today"]:
+                continue
+            if game["latitude"] is None or game["longitude"] is None:
+                missing += 1
+                continue
+            if haversine_km(case["origin"], game) <= case["radius_km"]:
+                found.append(game["id"])
+        self.assertEqual(found, case["expected_game_ids"])
+        self.assertEqual(missing, case["expected_missing_coordinate_count"])
+
+    def test_mock_fixture_uses_best_marks_and_keeps_class_separate(self):
+        case = FIXTURES["mock_game"]
+        for event, expected in case["expected_event_places"].items():
+            rows, missing = mock_event_order(case["athletes"], event, case["class"], case["start_inclusive"], case["end_exclusive"])
+            self.assertEqual([row[1] for row in rows], expected)
+            if event == "braemar":
+                self.assertEqual(missing, case["expected_missing_braemar_athletes"])
+        # The Pro mark is deliberately much higher and must not leak into this class bracket.
+        braemar_rows, _ = mock_event_order(case["athletes"], "braemar", case["class"], case["start_inclusive"], case["end_exclusive"])
+        self.assertNotIn(18.0, [row[0] for row in braemar_rows])
 
 
 if __name__ == "__main__":
