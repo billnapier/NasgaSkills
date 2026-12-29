@@ -45,6 +45,26 @@
     "expected_game_ids": [401, 402],
     "expected_missing_coordinate_count": 1
   },
+  "scouting": {
+    "event": "braemar",
+    "start_inclusive": "2026-01-01",
+    "end_exclusive": "2027-01-01",
+    "same_implements_confirmed": true,
+    "athletes": [
+      {"athlete_id": 67476, "name": "William Napier", "scores": [
+        {"eventYear": "2026-06-13", "class": "Masters Men 50-59", "eventName": "Great Basin", "gameId": 10182, "place": "2nd", "braemar": "24' 5\""},
+        {"eventYear": "2026-09-05", "class": "Masters Men 50-59", "eventName": "Pleasanton", "gameId": 16696, "place": "6th", "braemar": "23' 3.5\""}
+      ]},
+      {"athlete_id": 52127, "name": "Michael Beaton", "scores": [
+        {"eventYear": "2026-07-11", "class": "Lightweight Amateur Men", "eventName": "Amador", "gameId": 10150, "place": "2nd", "braemar": "25' 6\""},
+        {"eventYear": "2026-10-10", "class": "Lightweight Amateur Men", "eventName": "Seaside", "gameId": 16522, "place": "5th", "braemar": "24' 0\""}
+      ]}
+    ],
+    "expected_direction": "Michael Beaton farther",
+    "expected_marks": ["24' 5\"", "25' 6\""],
+    "expected_classes": ["Masters Men 50-59", "Lightweight Amateur Men"],
+    "expected_game_ids": [10182, 10150]
+  },
   "mock_game": {
     "class": "Amateur Men A",
     "start_inclusive": "2026-01-01",

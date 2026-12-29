@@ -76,6 +76,43 @@ def mock_event_order(athletes, event, class_name, start, end):
     return rows, missing
 
 
+def compare_event_best_scores(athletes, event, start, end, same_implements_confirmed=False, class_name=None):
+    """Compare best event marks; never substitute meet placement for a mark."""
+    def parse_mark(value):
+        if not isinstance(value, str):
+            return None
+        text = value.strip()
+        metric = re.fullmatch(r"(\d+(?:\.\d+)?)m", text, re.I)
+        if metric:
+            return float(metric.group(1)) * 39.3700787402
+        imperial = re.fullmatch(r"(\d+)'\s*(\d+(?:\.\d+)?)\"", text)
+        if imperial:
+            return int(imperial.group(1)) * 12 + float(imperial.group(2))
+        return None
+
+    eligible = []
+    for athlete in athletes:
+        scores = select_period_scores(athlete["scores"], start, end, class_name)
+        candidates = []
+        for score in scores:
+            value = parse_mark(score.get(event))
+            if value is not None:
+                candidates.append((value, score))
+        if candidates:
+            value, score = max(candidates, key=lambda row: row[0])
+            eligible.append({"name": athlete["name"], "athlete_id": athlete["athlete_id"],
+                             "mark": score[event], "normalized": value, "class": score["class"],
+                             "gameId": score.get("gameId"), "date": score.get("eventYear")})
+
+    if len(eligible) == 2 and eligible[0]["class"] != eligible[1]["class"] and not same_implements_confirmed:
+        return {"direction": "incomparable classes", "athletes": eligible, "basis": "event mark"}
+    if len(eligible) < 2:
+        return {"direction": "insufficient marks", "athletes": eligible, "basis": "event mark"}
+    eligible.sort(key=lambda row: row["normalized"], reverse=True)
+    winner = eligible[0]["name"]
+    return {"direction": f"{winner} farther", "athletes": eligible, "basis": "event mark"}
+
+
 class SkillCollectionTests(unittest.TestCase):
     def test_expected_skill_files_and_frontmatter(self):
         for slug in SKILLS:
@@ -106,6 +143,36 @@ class SkillCollectionTests(unittest.TestCase):
                 content = (ROOT / slug / "SKILL.md").read_text(encoding="utf-8").lower()
                 self.assertIn("class", content)
                 self.assertRegex(content, r"different classes|across classes|matching event and class|exact class")
+
+    def test_scouting_compares_event_marks_not_places_across_confirmed_equivalent_classes(self):
+        case = FIXTURES["scouting"]
+        results = compare_event_best_scores(
+            case["athletes"], case["event"], case["start_inclusive"], case["end_exclusive"],
+            same_implements_confirmed=case["same_implements_confirmed"],
+        )
+        self.assertEqual(results["direction"], case["expected_direction"])
+        expected_by_id = {
+            athlete["athlete_id"]: {"mark": mark, "class": class_name, "gameId": game_id}
+            for athlete, mark, class_name, game_id in zip(
+                case["athletes"], case["expected_marks"], case["expected_classes"], case["expected_game_ids"]
+            )
+        }
+        for result in results["athletes"]:
+            with self.subTest(athlete=result["athlete_id"]):
+                expected = expected_by_id[result["athlete_id"]]
+                self.assertEqual(result["mark"], expected["mark"])
+                self.assertEqual(result["class"], expected["class"])
+                self.assertEqual(result["gameId"], expected["gameId"])
+        self.assertNotEqual(results["basis"], "place")
+
+    def test_scouting_refuses_cross_class_comparison_without_explicit_implement_confirmation(self):
+        case = FIXTURES["scouting"]
+        results = compare_event_best_scores(
+            case["athletes"], case["event"], case["start_inclusive"], case["end_exclusive"],
+            same_implements_confirmed=False,
+        )
+        self.assertEqual(results["direction"], "incomparable classes")
+        self.assertEqual(results["basis"], "event mark")
 
     def test_name_lookup_requires_disambiguation(self):
         content = (ROOT / "athlete-id-lookup" / "SKILL.md").read_text(encoding="utf-8").lower()
