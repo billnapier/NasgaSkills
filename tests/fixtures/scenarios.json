@@ -1,0 +1,71 @@
+{
+  "athlete_lookup": {
+    "query": "Alex Stone",
+    "matches": [
+      {"id": 4101, "athleteName": "Alex Stone", "classes": ["Amateur Men A"], "claimed": true},
+      {"id": 9102, "athleteName": "Alex Stone", "classes": ["Pro Men"], "claimed": false}
+    ],
+    "expected_unresolved": true
+  },
+  "period_bests": {
+    "athlete_id": 4101,
+    "start_inclusive": "2026-01-01",
+    "end_exclusive": "2027-01-01",
+    "exact_class": "Amateur Men A",
+    "scores": [
+      {"eventName": "Spring Highland Games", "eventYear": "2026-03-14", "class": "Amateur Men A", "gameId": 201, "braemar": "10m"},
+      {"eventName": "Summer Highland Games", "eventYear": "2026-07-04", "class": "Amateur Men A", "gameId": 202, "braemar": "11m"},
+      {"eventName": "Pro Invitational", "eventYear": "2026-08-01", "class": "Pro Men", "gameId": 203, "braemar": "15m"},
+      {"eventName": "Winter Meet", "eventYear": "2025-12-31", "class": "Amateur Men A", "gameId": 204, "braemar": "12m"},
+      {"eventName": "Next Season Meet", "eventYear": "2027-01-01", "class": "Amateur Men A", "gameId": 205, "braemar": "13m"}
+    ],
+    "expected_best_game_id": 202,
+    "expected_best_mark": "11m"
+  },
+  "state_games": {
+    "state": "CA",
+    "today": "2026-12-01",
+    "games": [
+      {"id": 301, "name": "California Highland Games", "date": "2027-05-01", "state": "CA", "location": "Pleasanton, CA"},
+      {"id": 302, "name": "Oregon Highland Games", "date": "2027-06-01", "state": "OR", "location": "CA border, OR"},
+      {"id": 303, "name": "Past California Games", "date": "2026-11-01", "state": "CA", "location": "San Jose, CA"}
+    ],
+    "expected_game_ids": [301]
+  },
+  "nearby_games": {
+    "origin": {"latitude": 37.3382, "longitude": -121.8863},
+    "radius_km": 150,
+    "today": "2026-12-01",
+    "games": [
+      {"id": 401, "name": "San Jose Games", "date": "2027-05-01", "latitude": 37.3382, "longitude": -121.8863},
+      {"id": 402, "name": "Sacramento Games", "date": "2027-06-01", "latitude": 38.5816, "longitude": -121.4944},
+      {"id": 403, "name": "Missing Coordinates", "date": "2027-07-01", "latitude": null, "longitude": null},
+      {"id": 404, "name": "Past Nearby Games", "date": "2026-11-01", "latitude": 37.3382, "longitude": -121.8863}
+    ],
+    "expected_game_ids": [401, 402],
+    "expected_missing_coordinate_count": 1
+  },
+  "mock_game": {
+    "class": "Amateur Men A",
+    "start_inclusive": "2026-01-01",
+    "end_exclusive": "2027-01-01",
+    "athletes": [
+      {"athlete_id": 11, "name": "Riley North", "scores": [
+        {"eventYear": "2026-03-01", "class": "Amateur Men A", "eventName": "A Games", "gameId": 501, "braemar": "10m", "open": "20m"},
+        {"eventYear": "2026-08-01", "class": "Amateur Men A", "eventName": "B Games", "gameId": 502, "braemar": "12m", "open": "--"},
+        {"eventYear": "2026-09-01", "class": "Pro Men", "eventName": "Pro Games", "gameId": 503, "braemar": "18m", "open": "30m"}
+      ]},
+      {"athlete_id": 12, "name": "Casey Vale", "scores": [
+        {"eventYear": "2026-04-01", "class": "Amateur Men A", "eventName": "C Games", "gameId": 504, "braemar": "11m", "open": "22m"}
+      ]},
+      {"athlete_id": 13, "name": "Morgan Reed", "scores": [
+        {"eventYear": "2026-05-01", "class": "Amateur Men A", "eventName": "D Games", "gameId": 505, "braemar": null, "open": "21m"}
+      ]}
+    ],
+    "expected_event_places": {
+      "braemar": [11, 12],
+      "open": [12, 13, 11]
+    },
+    "expected_missing_braemar_athletes": [13]
+  }
+}
