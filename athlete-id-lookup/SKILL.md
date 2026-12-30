@@ -1,14 +1,10 @@
 ---
 name: athlete-id-lookup
 description: Resolve an athlete name to a NASGA athlete ID.
-version: 0.1.0
-author: Bill Napier, Hermes Agent
 license: Apache-2.0
-platforms: [linux, macos, windows]
+compatibility: Requires network access to https://nasgascores.com for public GET requests.
 metadata:
-  hermes:
-    tags: [NASGA, Highland Games, athlete, identity, lookup]
-    related_skills: []
+  tags: "NASGA, Highland Games, athlete, identity, lookup"
 ---
 
 # NASGA Athlete ID Lookup
@@ -27,7 +23,7 @@ Resolve an athlete name to the stable NASGA `athleteId` used by the other NASGA 
 
 ## How to Run
 
-Use `execute_code` with Python HTTP requests. Make API requests serially. Do not print environment variables or request headers.
+Use an available HTTP client or runtime that can make serial HTTPS GET requests and process JSON. Do not print environment variables or request headers.
 
 ## Procedure
 

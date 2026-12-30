@@ -1,14 +1,11 @@
 ---
 name: athlete-period-bests
 description: Find an athlete's best marks within a chosen time period.
-version: 0.1.0
-author: Bill Napier, Hermes Agent
 license: Apache-2.0
-platforms: [linux, macos, windows]
+compatibility: Requires network access to https://nasgascores.com for public GET requests.
 metadata:
-  hermes:
-    tags: [NASGA, Highland Games, athlete, results, personal bests]
-    related_skills: [athlete-id-lookup]
+  tags: "NASGA, Highland Games, athlete, results, personal bests"
+  related-skills: "athlete-id-lookup"
 ---
 
 # NASGA Athlete Period Bests
@@ -29,7 +26,7 @@ Find an athlete's best recorded mark for each event within a specified date rang
 
 ## How to Run
 
-Use `execute_code` for the profile GET and filtering. Do not log API credentials.
+Use an available HTTP client or runtime for the profile GET and local filtering. Do not log API credentials.
 
 ## Procedure
 

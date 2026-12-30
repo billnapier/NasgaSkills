@@ -1,14 +1,11 @@
 ---
 name: athlete-scouting
 description: Compare Highland Games results for athletes by period.
-version: 0.1.0
-author: Bill Napier, Hermes Agent
 license: Apache-2.0
-platforms: [linux, macos, windows]
+compatibility: Requires network access to https://nasgascores.com for public GET requests.
 metadata:
-  hermes:
-    tags: [NASGA, Highland Games, athlete, scouting, comparison]
-    related_skills: [athlete-id-lookup, athlete-period-bests]
+  tags: "NASGA, Highland Games, athlete, scouting, comparison"
+  related-skills: "athlete-id-lookup, athlete-period-bests"
 ---
 
 # NASGA Athlete Scouting
@@ -28,7 +25,7 @@ Compare an athlete's recorded individual-event marks with a competitor or the us
 
 ## How to Run
 
-Use `execute_code` for serial GET requests and local analysis. Do not expose API credentials.
+Use an available HTTP client or runtime for serial GET requests and local analysis. Do not expose API credentials.
 
 ## Procedure
 

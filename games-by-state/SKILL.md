@@ -1,14 +1,10 @@
 ---
 name: games-by-state
 description: Find upcoming NASGA games in a U.S. state.
-version: 0.1.0
-author: Bill Napier, Hermes Agent
 license: Apache-2.0
-platforms: [linux, macos, windows]
+compatibility: Requires network access to https://nasgascores.com for public GET requests.
 metadata:
-  hermes:
-    tags: [NASGA, Highland Games, upcoming, state, location]
-    related_skills: []
+  tags: "NASGA, Highland Games, upcoming, state, location"
 ---
 
 # Upcoming NASGA Games by State
@@ -27,7 +23,7 @@ Find upcoming NASGA Highland Games in a requested U.S. state. Uses only document
 
 ## How to Run
 
-Use `execute_code` with serial GET requests and local filtering. Check JSON content; don't print credentials.
+Use an available HTTP client or runtime for serial GET requests and local filtering. Check JSON content; don't print credentials.
 
 ## Procedure
 

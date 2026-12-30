@@ -1,14 +1,10 @@
 ---
 name: games-nearby
 description: Find upcoming NASGA games near a location.
-version: 0.1.0
-author: Bill Napier, Hermes Agent
 license: Apache-2.0
-platforms: [linux, macos, windows]
+compatibility: Requires network access to https://nasgascores.com for public GET requests.
 metadata:
-  hermes:
-    tags: [NASGA, Highland Games, upcoming, location, distance]
-    related_skills: []
+  tags: "NASGA, Highland Games, upcoming, location, distance"
 ---
 
 # Upcoming NASGA Games Nearby
@@ -28,7 +24,7 @@ Find upcoming Highland Games by geographic distance from a user-provided or alre
 
 ## How to Run
 
-Use `execute_code` for serial API calls and local filtering. Never print API keys. Geocode the origin using an available trusted location tool; do not send an address to an unrelated service without necessity.
+Use an available HTTP client or runtime for serial GET requests and local filtering. Never print API keys. Geocode the origin using an available trusted location tool; do not send an address to an unrelated service without necessity.
 
 ## Procedure
 

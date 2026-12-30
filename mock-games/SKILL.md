@@ -1,14 +1,11 @@
 ---
 name: mock-games
 description: Simulate Highland Games standings from recent best marks.
-version: 0.1.0
-author: Bill Napier, Hermes Agent
 license: Apache-2.0
-platforms: [linux, macos, windows]
+compatibility: Requires network access to https://nasgascores.com for public GET requests.
 metadata:
-  hermes:
-    tags: [NASGA, Highland Games, simulation, results, standings]
-    related_skills: [athlete-id-lookup]
+  tags: "NASGA, Highland Games, simulation, results, standings"
+  related-skills: "athlete-id-lookup"
 ---
 
 # NASGA Mock Games
@@ -29,7 +26,7 @@ Build a hypothetical event-by-event standings view from each athlete's best reco
 
 ## How to Run
 
-Use `execute_code` for serial GET requests and filtering. Do not print credentials or use write endpoints.
+Use an available HTTP client or runtime for serial GET requests and local filtering. Do not print credentials or use write endpoints.
 
 ## Procedure
 
