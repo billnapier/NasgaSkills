@@ -122,11 +122,15 @@ class SkillCollectionTests(unittest.TestCase):
                 content = path.read_text(encoding="utf-8")
                 fields = parse_frontmatter(content)
                 self.assertEqual(fields.get("name"), slug)
-                self.assertLessEqual(len(fields.get("description", "")), 60)
-                self.assertTrue(fields["description"].endswith("."))
-                for key in ("version", "author", "license", "platforms"):
+                self.assertLessEqual(len(fields.get("description", "")), 1024)
+                self.assertTrue(fields["description"])
+                self.assertRegex(fields["name"], r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+                for key in ("name", "description", "license", "compatibility", "metadata"):
                     self.assertIn(key, fields)
                 self.assertEqual(fields["license"], "Apache-2.0")
+                self.assertNotIn("hermes:", content)
+                self.assertNotIn("platforms:", fields)
+                self.assertNotIn("author", fields)
                 self.assertIn("## Pitfalls", content)
                 self.assertIn("## Verification", content)
 
