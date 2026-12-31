@@ -76,6 +76,39 @@ def mock_event_order(athletes, event, class_name, start, end):
     return rows, missing
 
 
+def place_points(rows, missing):
+    """Score one event: points equal place, ties and no-marks share the average of their places."""
+    points = {}
+    place = 1
+    index = 0
+    while index < len(rows):
+        tied = [row for row in rows[index:] if row[0] == rows[index][0]]
+        share = sum(range(place, place + len(tied))) / len(tied)
+        for row in tied:
+            points[row[1]] = share
+        place += len(tied)
+        index += len(tied)
+    if missing:
+        share = sum(range(place, place + len(missing))) / len(missing)
+        for athlete_id in missing:
+            points[athlete_id] = share
+    return points
+
+
+def mock_standings(athletes, events, class_name, start, end):
+    event_points = {}
+    totals = {athlete["athlete_id"]: 0 for athlete in athletes}
+    for event in events:
+        rows, missing = mock_event_order(athletes, event, class_name, start, end)
+        if not rows:
+            continue
+        event_points[event] = place_points(rows, missing)
+        for athlete_id, points in event_points[event].items():
+            totals[athlete_id] += points
+    standings = sorted(totals, key=lambda athlete_id: totals[athlete_id])
+    return event_points, totals, standings
+
+
 def compare_event_best_scores(athletes, event, start, end, same_implements_confirmed=False, class_name=None):
     """Compare best event marks; never substitute meet placement for a mark."""
     def parse_mark(value):
@@ -228,6 +261,25 @@ class SkillCollectionTests(unittest.TestCase):
         # The Pro mark is deliberately much higher and must not leak into this class bracket.
         braemar_rows, _ = mock_event_order(case["athletes"], "braemar", case["class"], case["start_inclusive"], case["end_exclusive"])
         self.assertNotIn(18.0, [row[0] for row in braemar_rows])
+
+    def test_mock_fixture_scores_place_points_lowest_total_wins(self):
+        case = FIXTURES["mock_game"]
+        event_points, totals, standings = mock_standings(
+            case["athletes"], case["scored_events"], case["class"], case["start_inclusive"], case["end_exclusive"]
+        )
+        for event, expected in case["expected_event_points"].items():
+            with self.subTest(event=event):
+                self.assertEqual({str(k): v for k, v in event_points[event].items()}, expected)
+                count = len(case["athletes"])
+                self.assertEqual(sum(event_points[event].values()), count * (count + 1) / 2)
+        self.assertEqual({str(k): v for k, v in totals.items()}, case["expected_totals"])
+        self.assertEqual(standings, case["expected_standings"])
+
+    def test_mock_skill_documents_place_point_scoring(self):
+        content = (ROOT / "mock-games" / "SKILL.md").read_text(encoding="utf-8").lower()
+        self.assertIn("1st = 1 point", content)
+        self.assertIn("lowest total wins", content)
+        self.assertIn("average of the places", content)
 
 
 if __name__ == "__main__":

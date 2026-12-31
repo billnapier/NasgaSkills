@@ -71,21 +71,29 @@
     "end_exclusive": "2027-01-01",
     "athletes": [
       {"athlete_id": 11, "name": "Riley North", "scores": [
-        {"eventYear": "2026-03-01", "class": "Amateur Men A", "eventName": "A Games", "gameId": 501, "braemar": "10m", "open": "20m"},
+        {"eventYear": "2026-03-01", "class": "Amateur Men A", "eventName": "A Games", "gameId": 501, "braemar": "10m", "open": "20m", "sheaf": "5m"},
         {"eventYear": "2026-08-01", "class": "Amateur Men A", "eventName": "B Games", "gameId": 502, "braemar": "12m", "open": "--"},
         {"eventYear": "2026-09-01", "class": "Pro Men", "eventName": "Pro Games", "gameId": 503, "braemar": "18m", "open": "30m"}
       ]},
       {"athlete_id": 12, "name": "Casey Vale", "scores": [
-        {"eventYear": "2026-04-01", "class": "Amateur Men A", "eventName": "C Games", "gameId": 504, "braemar": "11m", "open": "22m"}
+        {"eventYear": "2026-04-01", "class": "Amateur Men A", "eventName": "C Games", "gameId": 504, "braemar": "11m", "open": "22m", "sheaf": "5m"}
       ]},
       {"athlete_id": 13, "name": "Morgan Reed", "scores": [
-        {"eventYear": "2026-05-01", "class": "Amateur Men A", "eventName": "D Games", "gameId": 505, "braemar": null, "open": "21m"}
+        {"eventYear": "2026-05-01", "class": "Amateur Men A", "eventName": "D Games", "gameId": 505, "braemar": null, "open": "21m", "sheaf": "4m"}
       ]}
     ],
     "expected_event_places": {
       "braemar": [11, 12],
       "open": [12, 13, 11]
     },
-    "expected_missing_braemar_athletes": [13]
+    "expected_missing_braemar_athletes": [13],
+    "scored_events": ["braemar", "open", "sheaf"],
+    "expected_event_points": {
+      "braemar": {"11": 1, "12": 2, "13": 3},
+      "open": {"11": 3, "12": 1, "13": 2},
+      "sheaf": {"11": 1.5, "12": 1.5, "13": 3}
+    },
+    "expected_totals": {"11": 5.5, "12": 4.5, "13": 8},
+    "expected_standings": [12, 11, 13]
   }
 }
