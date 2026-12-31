@@ -96,7 +96,15 @@ You can also call a skill directly by name, such as `/athlete-period-bests`. The
 
 #### Claude apps (claude.ai, Desktop, and mobile)
 
-1. Zip each skill directory so that the zip contains the folder and its `SKILL.md`. For example: `zip -r athlete-period-bests.zip athlete-period-bests`.
+1. Download the zip for each skill you want from the [latest release](https://github.com/billnapier/NasgaSkills/releases/tag/latest). Each merge to `master` rebuilds these zips. Direct links:
+   - [athlete-id-lookup.zip](https://github.com/billnapier/NasgaSkills/releases/latest/download/athlete-id-lookup.zip)
+   - [athlete-period-bests.zip](https://github.com/billnapier/NasgaSkills/releases/latest/download/athlete-period-bests.zip)
+   - [athlete-scouting.zip](https://github.com/billnapier/NasgaSkills/releases/latest/download/athlete-scouting.zip)
+   - [games-by-state.zip](https://github.com/billnapier/NasgaSkills/releases/latest/download/games-by-state.zip)
+   - [games-nearby.zip](https://github.com/billnapier/NasgaSkills/releases/latest/download/games-nearby.zip)
+   - [mock-games.zip](https://github.com/billnapier/NasgaSkills/releases/latest/download/mock-games.zip)
+
+   To build one yourself, zip the skill folder so the zip contains the folder and its `SKILL.md`: `zip -r athlete-period-bests.zip athlete-period-bests`.
 2. In Claude, open **Settings → Capabilities**, make sure code execution is turned on, and upload each zip under **Skills**.
 3. Under the code execution network settings, allow access to `nasgascores.com`. Without it, the skills can't reach the API.
 
