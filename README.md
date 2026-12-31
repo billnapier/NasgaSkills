@@ -70,7 +70,35 @@ Start a new `agy` session after installing; Antigravity loads each skill's name 
 
 ### Claude
 
-- **TODO:** Add installation instructions for Claude.
+#### Claude Code
+
+Claude Code discovers skills from `skills/<skill-name>/SKILL.md` directories:
+
+- **Personal (all projects):** `~/.claude/skills/<skill-name>/SKILL.md`
+- **Project-only:** `<repo-root>/.claude/skills/<skill-name>/SKILL.md` (commit it to share the skills with collaborators)
+
+Clone this repository, then symlink (or copy) the skill directories you want. For example, to install all six skills for your user:
+
+```bash
+mkdir -p ~/.claude/skills
+for skill in athlete-id-lookup games-nearby games-by-state athlete-period-bests athlete-scouting mock-games; do
+  ln -s "$(pwd)/$skill" ~/.claude/skills/"$skill"
+done
+```
+
+Start a new `claude` session (or run `/skills` to confirm they're loaded). Claude picks a skill automatically when a request matches its description, so you can just ask, for example:
+
+- "What are William Napier's best marks over the past year?"
+- "Find Highland Games within 200 miles of Nashville."
+- "Compare my results with another athlete's for 2026."
+
+You can also call a skill directly by name, such as `/athlete-period-bests`. The skills make HTTPS GET requests to `https://nasgascores.com`, so allow network access (for example, `curl` through Bash) when Claude asks for permission.
+
+#### Claude apps (claude.ai, Desktop, and mobile)
+
+1. Zip each skill directory so that the zip contains the folder and its `SKILL.md`. For example: `zip -r athlete-period-bests.zip athlete-period-bests`.
+2. In Claude, open **Settings → Capabilities**, make sure code execution is turned on, and upload each zip under **Skills**.
+3. Under the code execution network settings, allow access to `nasgascores.com`. Without it, the skills can't reach the API.
 
 ## Shared API rules
 
