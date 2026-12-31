@@ -11,7 +11,66 @@ A small collection of read-only Agent Skills for NASGA Scores Highland Games dat
 - `athlete-scouting` — compare an athlete with another athlete or the user's results over the same period.
 - `mock-games` — simulate event standings using athletes' best marks in a time period.
 
-Each directory is a self-contained skill with its own `SKILL.md`. Copy or install the desired skill directory into your Hermes skills directory; keep the directory name matching the skill's `name` frontmatter. The current conversation may have a local `nasga-results` skill, but this repository is the canonical shareable collection.
+Each directory is a self-contained skill with its own `SKILL.md`. Keep each skill's directory name matching its `name` frontmatter when installing.
+
+## Installation
+
+### Antigravity (`agy`)
+
+Antigravity discovers skills automatically from standard `skills/` directories or from a `skills.json` manifest (which scans each listed path one level deep).
+
+#### Option 1: Register the cloned repository via `skills.json` (recommended)
+
+Clone this repository, then add it to your global Antigravity config (`~/.gemini/config/skills.json`) to make the skills available everywhere, or to `.agents/skills.json` in a specific workspace:
+
+```json
+{
+  "entries": [
+    {
+      "path": "~/path/to/NasgaSkills"
+    }
+  ]
+}
+```
+
+If you only want a subset of the skills, add `"include_only"` to the entry:
+
+```json
+{
+  "entries": [
+    {
+      "path": "~/path/to/NasgaSkills",
+      "include_only": ["athlete-id-lookup", "athlete-period-bests"]
+    }
+  ]
+}
+```
+
+#### Option 2: Copy or symlink skill directories
+
+Copy (or symlink) any desired skill directories directly into Antigravity's skills folder:
+
+- **Global (all workspaces):** `~/.gemini/config/skills/<skill-name>/SKILL.md`
+- **Workspace-only:** `<repo-root>/.agents/skills/<skill-name>/SKILL.md`
+
+For example, to symlink all six skills globally:
+
+```bash
+mkdir -p ~/.gemini/config/skills
+for skill in athlete-id-lookup games-nearby games-by-state athlete-period-bests athlete-scouting mock-games; do
+  ln -s "$(pwd)/$skill" ~/.gemini/config/skills/"$skill"
+done
+```
+
+Start a new `agy` session after installing; Antigravity loads each skill's name and description automatically and reads the full `SKILL.md` when a matching request comes up.
+
+### Hermes
+
+- **TODO:** Add installation instructions for Hermes.
+
+### Claude
+
+- **TODO:** Add installation instructions for Claude.
 
 ## Shared API rules
 
